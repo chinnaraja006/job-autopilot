@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autopilot — Job Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --surface: #0F0F12;
+    --surface-2: #17171B;
+    --border: rgba(255,255,255,0.09);
+    --border-violet: rgba(139,92,246,0.4);
+    --text: #F5F4F7;
+    --text-muted: #9C9AA5;
+    --text-faint: #59575F;
+    --violet: #8B5CF6;
+    --violet-light: #C4B5FD;
+    --violet-soft: rgba(139,92,246,0.14);
+    --green: #34E0A1;
+    --amber: #F5C56B;
+    --red: #F4685E;
+    --display: 'Sora', sans-serif;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* glowing background blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.35;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob-1 { width: 420px; height: 420px; background: radial-gradient(circle, #8B5CF6, transparent 70%); top: -160px; right: -120px; }
+  .blob-2 { width: 380px; height: 380px; background: radial-gradient(circle, #5EEAD4, transparent 70%); bottom: -180px; left: -140px; opacity: 0.18; }
+
+  .wrap { max-width: 740px; margin: 0 auto; padding: 60px 24px 100px; position: relative; z-index: 1; }
+
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 44px; }
+  .brand { font-family: var(--display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand span { color: var(--violet-light); }
+  .conn { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-faint); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px;
+    margin-bottom: 20px;
+  }
+  .card-label {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--violet-light); margin-bottom: 16px; font-weight: 600;
+  }
+
+  .dropzone {
+    border: 1.5px dashed var(--border-violet);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--violet); background: var(--violet-soft); }
+  .dropzone input { display: none; }
+  .dz-title { font-size: 14px; color: var(--text); font-weight: 500; }
+  .dz-sub { font-size: 12.5px; color: var(--text-faint); margin-top: 4px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-size: 12px; padding: 5px 13px;
+    border: 1px solid var(--border-violet);
+    border-radius: 30px; color: var(--violet-light);
+    background: var(--violet-soft);
+  }
+
+  .profile-line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--text-faint);
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .profile-line b { color: var(--text); font-weight: 600; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 30px; padding: 5px; }
+  .tab {
+    flex: 1; text-align: center; padding: 11px; border-radius: 24px;
+    font-size: 13.5px; font-weight: 500; color: var(--text-faint); cursor: pointer; transition: all .15s;
+  }
+  .tab.active { background: var(--violet); color: #0A0A0C; }
+
+  .input-row { display: flex; gap: 10px; }
+  .input-row input {
+    flex: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 14px 18px;
+    border-radius: 30px;
+    outline: none;
+  }
+  .input-row input:focus { border-color: var(--violet); }
+  .input-row input::placeholder { color: var(--text-faint); }
+
+  .btn {
+    font-family: var(--display);
+    font-size: 13.5px;
+    font-weight: 700;
+    background: var(--violet);
+    color: #0A0A0C;
+    border: none;
+    padding: 0 26px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: filter .15s, transform .1s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .source-note { font-size: 12px; color: var(--text-faint); margin-top: 14px; }
+  .source-note b { color: var(--violet-light); font-weight: 500; }
+
+  .loading { display: none; align-items: center; gap: 9px; font-size: 13px; color: var(--violet-light); margin-top: 16px; }
+  .loading.active { display: flex; }
+  .spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--violet-soft); border-top-color: var(--violet); animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    display: none; font-size: 13px; color: var(--red);
+    border: 1px solid rgba(244,104,94,0.3); background: rgba(244,104,94,0.08);
+    padding: 12px 16px; border-radius: 14px; margin-top: 14px;
+  }
+
+  #resultsList { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 24px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .job-card:hover { border-color: var(--border-violet); }
+
+  .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .job-title { font-family: var(--display); font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .job-meta { font-size: 12.5px; color: var(--text-faint); margin-top: 6px; }
+
+  .ring-wrap { position: relative; width: 50px; height: 50px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 3.5; }
+  .ring-fg { fill: none; stroke: var(--violet); stroke-width: 3.5; stroke-linecap: round; transition: stroke-dashoffset .4s; }
+  .ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; font-family: var(--display); }
+
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-top: 12px; }
+  .pill.low { color: var(--green); background: rgba(52,224,161,0.12); }
+  .pill.medium { color: var(--amber); background: rgba(245,197,107,0.12); }
+  .pill.high { color: var(--red); background: rgba(244,104,94,0.12); }
+
+  .job-detail { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .job-card.open .job-detail { display: block; }
+
+  .field-label { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet-light); margin: 16px 0 9px; font-weight: 600; }
+  .field-label:first-child { margin-top: 0; }
+  .skill-chip { font-size: 11.5px; padding: 4px 12px; border-radius: 30px; margin: 0 6px 6px 0; display: inline-block; font-weight: 500; }
+  .skill-chip.match { color: var(--green); border: 1px solid rgba(52,224,161,0.35); background: rgba(52,224,161,0.06); }
+  .skill-chip.miss { color: var(--red); border: 1px solid rgba(244,104,94,0.35); background: rgba(244,104,94,0.06); }
+  .flags-list { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--text-muted); line-height: 1.8; }
+  .reasoning { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin-top: 10px; }
+
+  .email-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 20px; font-size: 13px; line-height: 1.65; color: var(--text); white-space: pre-wrap;
+    margin-top: 8px;
+  }
+  .copy-btn {
+    margin-top: 10px; font-size: 11.5px; font-weight: 600; color: var(--violet-light); background: var(--violet-soft);
+    border: 1px solid var(--border-violet); padding: 7px 15px; border-radius: 30px; cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(139,92,246,0.22); }
+
+  .empty-state { text-align: center; color: var(--text-faint); font-size: 13.5px; padding: 50px 0; }
+
+  footer { text-align: center; font-size: 11.5px; color: var(--text-faint); margin-top: 44px; }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand">Auto<span>pilot</span></div>
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Checking…</span></div>
+  </header>
+
+  <div class="card">
+    <div class="card-label">Candidate Profile</div>
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept=".pdf,.docx">
+      <div class="dz-title" id="dzTitle">Drop your resume, or click to upload</div>
+      <div class="dz-sub">.pdf or .docx — skills extracted automatically</div>
+    </div>
+    <div class="chips" id="skillChips"></div>
+    <div class="profile-line">
+      <span><b id="profName">—</b></span>
+      <span>Target: <b id="profRole">—</b></span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="search">Search Jobs</div>
+    <div class="tab" data-tab="url">Analyze a URL</div>
+  </div>
+
+  <div class="card" id="tabSearch">
+    <div class="input-row">
+      <input type="text" id="roleInput" placeholder="Role — e.g. AI/ML Engineer, Python Developer…">
+      <button class="btn" id="searchBtn">Search</button>
+    </div>
+    <div class="source-note">Sourced via <b>Adzuna</b> — official job aggregator API.</div>
+    <div class="loading" id="searchLoading"><span class="spinner"></span> Finding and scoring matches…</div>
+    <div class="error-box" id="searchError"></div>
+  </div>
+
+  <div class="card" id="tabUrl" style="display:none;">
+    <div class="input-row">
+      <input type="text" id="jobUrl" placeholder="Paste a job posting URL…">
+      <button class="btn" id="scanBtn">Scan</button>
+    </div>
+    <div class="loading" id="scanLoading"><span class="spinner"></span> Analyzing posting…</div>
+    <div class="error-box" id="scanError"></div>
+  </div>
+
+  <div id="resultsList"></div>
+
+  <footer>Autopilot · Local build · API 127.0.0.1:8000</footer>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+const els = id => document.getElementById(id);
+
+async function checkConn() {
+  try {
+    const r = await fetch(`${API_BASE}/`);
+    if (!r.ok) throw 0;
+    els('connDot').classList.add('on');
+    els('connText').textContent = "Connected";
+  } catch {
+    els('connDot').classList.remove('on');
+    els('connText').textContent = "API offline";
+  }
+}
+checkConn();
+
+async function loadCandidate() {
+  try {
+    const r = await fetch(`${API_BASE}/current-candidate`);
+    renderProfile(await r.json());
+  } catch {}
+}
+loadCandidate();
+
+function renderProfile(data) {
+  els('profName').textContent = data.name || "—";
+  els('profRole').textContent = data.role_target || "—";
+  const chips = els('skillChips');
+  chips.innerHTML = "";
+  (data.Skills || []).forEach(s => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.textContent = s;
+    chips.appendChild(c);
+  });
+}
+
+const dropzone = els('dropzone'), fileInput = els('fileInput'), dzTitle = els('dzTitle');
+dropzone.addEventListener('click', () => fileInput.click());
+['dragover','dragenter'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
+dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => { if (fileInput.files.length) handleUpload(fileInput.files[0]); });
+
+async function handleUpload(file) {
+  dzTitle.textContent = "Uploading…";
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    const r = await fetch(`${API_BASE}/upload-resume`, { method: 'POST', body: form });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Upload failed");
+    dzTitle.textContent = "Loaded — " + file.name;
+    if (data.active_candidate_profile) renderProfile(data.active_candidate_profile);
+    else loadCandidate();
+  } catch {
+    dzTitle.textContent = "Upload failed — try again";
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    els('tabSearch').style.display = tab.dataset.tab === 'search' ? 'block' : 'none';
+    els('tabUrl').style.display = tab.dataset.tab === 'url' ? 'block' : 'none';
+  });
+});
+
+function ringSVG(score) {
+  const r = 21, c = 2 * Math.PI * r;
+  const offset = c - (score / 100) * c;
+  return `<div class="ring-wrap">
+    <svg width="50" height="50"><circle class="ring-bg" cx="25" cy="25" r="${r}"></circle>
+    <circle class="ring-fg" cx="25" cy="25" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle></svg>
+    <div class="ring-num">${score}</div></div>`;
+}
+
+function riskPillClass(level) {
+  const l = (level || '').toLowerCase();
+  return l === 'low' ? 'low' : l === 'medium' ? 'medium' : 'high';
+}
+
+function jobCardHTML(r, idx) {
+  const job = r.job_data || {};
+  const legit = r.legitimacy || {};
+  const match = r.match || {};
+  const score = match.match_score ?? 0;
+  const pillClass = riskPillClass(legit.risk_level);
+  const matchChips = (match.matching_skills || []).map(s => `<span class="skill-chip match">${s}</span>`).join('') || '<span style="color:var(--text-faint); font-size:12.5px;">None</span>';
+  const missChips = (match.missing_skills || []).map(s => `<span class="skill-chip miss">${s}</span>`).join('');
+  const flags = (legit.red_flags || []).map(f => `<li>${f}</li>`).join('') || '<li style="color:var(--text-faint);">No flags raised</li>';
+
+  return `
+    <div class="job-card" data-idx="${idx}">
+      <div class="job-top">
+        <div>
+          <div class="job-title">${job.role || 'Unknown role'}</div>
+          <div class="job-meta">${job.company || 'Unknown company'} · ${job.location || '—'}</div>
+          <div class="pill ${pillClass}">${(legit.risk_level || 'unknown')} risk</div>
+        </div>
+        ${ringSVG(score)}
+      </div>
+      <div class="job-detail">
+        <div class="field-label">Matching Skills</div>
+        <div>${matchChips}</div>
+        ${missChips ? `<div class="field-label">Missing Skills</div><div>${missChips}</div>` : ''}
+        <div class="field-label">Risk Flags</div>
+        <ul class="flags-list">${flags}</ul>
+        <div class="reasoning">${legit.reasoning || match.reasoning || ''}</div>
+        ${r.email ? `<div class="field-label">Drafted Outreach</div><div class="email-box">${r.email}</div><button class="copy-btn" onclick="copyEmail(${idx})">Copy</button>` : ''}
+        <div class="field-label" style="margin-top:16px;"><a href="${r.url}" target="_blank" style="color:var(--violet-light); text-decoration:none; font-size:12.5px;">View original posting →</a></div>
+      </div>
+    </div>`;
+}
+
+let lastResults = [];
+
+function renderResults(results) {
+  lastResults = results;
+  const list = els('resultsList');
+  if (!results.length) {
+    list.innerHTML = '<div class="empty-state">No results yet.</div>';
+    return;
+  }
+  list.innerHTML = results.map((r, i) => jobCardHTML(r, i)).join('');
+  document.querySelectorAll('.job-card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('open'));
+  });
+}
+
+function copyEmail(idx) {
+  navigator.clipboard.writeText(lastResults[idx].email || '');
+}
+
+els('searchBtn').addEventListener('click', runSearch);
+els('roleInput').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+
+async function runSearch() {
+  const role = els('roleInput').value.trim();
+  if (!role) return;
+  els('searchError').style.display = 'none';
+  els('searchLoading').classList.add('active');
+  els('searchBtn').disabled = true;
+
+  try {
+    const r = await fetch(`${API_BASE}/search-jobs?role=${encodeURIComponent(role)}&max_results=20`);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Search failed");
+    renderResults(data.results || []);
+  } catch (err) {
+    els('searchError').textContent = err.message;
+    els('searchError').style.display = 'block';
+  } finally {
+    els('searchLoading').classList.remove('active');
+    els('searchBtn').disabled = false;
+  }
+}
+
+els('scanBtn').addEventListener('click', runScan);
+els('jobUrl').addEventListener('keydown', e => { if (e.key === 'Enter') runScan(); });
+
+async function runScan() {
+  const url = els('jobUrl').value.trim();
+  if (!url) return;
+  els('scanError').style.display = 'none';
+  els('scanLoading').classList.add('active');
+  els('scanBtn').disabled = true;
+
+  try {
+    const r = await fetch(`${API_BASE}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const data = await r.json();
+    if (data.error) throw new Error(data.error);
+    renderResults([{ url, job_data: data.job_data, legitimacy: data.legitimacy, match: data.match, email: data.email }]);
+  } catch (err) {
+    els('scanError').textContent = err.message;
+    els('scanError').style.display = 'block';
+  } finally {
+    els('scanLoading').classList.remove('active');
+    els('scanBtn').disabled = false;
+  }
+}
+</script>
+</body>
+</html>

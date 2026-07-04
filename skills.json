@@ -1,0 +1,23 @@
+{
+    "name":"",
+    "role_target":"AI/ML Engineer",
+    "Skills": [
+        "Python",
+        "FastAPI",
+        "LangChain",
+        "RAG Pipeline",
+        "ChromaDB",
+        "OpenRouter API",
+        "PyTorch",
+        "ResNet50",
+        "Transfer Learning",
+        "BeautifulSoup",
+        "REST APIs",
+        "Spring Boot",
+        "SQL",
+        "Git",
+        "HTML/CSS"
+  ],
+  "experience_years":0,
+  "education":"MCA"
+}
